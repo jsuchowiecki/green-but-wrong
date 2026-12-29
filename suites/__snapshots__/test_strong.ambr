@@ -1,0 +1,31 @@
+# serializer version: 1
+# name: test_express
+  dict({
+    'created_at': str,
+    'currency': 'EUR',
+    'delivery_days': 1,
+    'price_cents': 2100,
+    'quote_id': str,
+    'service': 'express',
+  })
+# ---
+# name: test_heavy
+  dict({
+    'created_at': str,
+    'currency': 'EUR',
+    'delivery_days': 3,
+    'price_cents': 2400,
+    'quote_id': str,
+    'service': 'standard',
+  })
+# ---
+# name: test_standard
+  dict({
+    'created_at': str,
+    'currency': 'EUR',
+    'delivery_days': 3,
+    'price_cents': 900,
+    'quote_id': str,
+    'service': 'standard',
+  })
+# ---

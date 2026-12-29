@@ -1,0 +1,31 @@
+[project]
+name = "green-but-wrong"
+version = "1.0.0"
+description = "A runnable example of API tests that pass while the API is wrong, and of what catches them."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = ["httpx==0.29.0", "pytest==9.2.0", "syrupy==7.0.3"]
+
+[dependency-groups]
+dev = ["mypy==2.4.1", "ruff==0.17.6"]
+
+[tool.uv]
+package = false
+# Ignore packages published in the weeks before this project was locked.
+exclude-newer = "2026-12-01T00:00:00Z"
+
+[tool.pytest]
+testpaths = ["suites", "tests"]
+pythonpath = ["."]
+addopts = ["--strict-markers", "--strict-config"]
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = ["ANN", "B", "C4", "E", "F", "I", "N", "PT", "PTH", "RET", "RUF", "SIM", "UP", "W"]
+
+[tool.mypy]
+strict = true

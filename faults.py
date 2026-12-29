@@ -1,0 +1,39 @@
+"""Defects to plant in the API, so that a test suite can be tested."""
+
+from dataclasses import replace
+
+from parcel_api.pricing import HEAVY_ABOVE_KG, Quote, QuoteRequest, make_quote
+from parcel_api.server import Quoter
+
+
+def heavy_fee_missing(request: QuoteRequest) -> Quote:
+    """Heavy parcels are quoted without the heavy fee."""
+    return make_quote(
+        replace(request, weight_kg=min(request.weight_kg, HEAVY_ABOVE_KG))
+    )
+
+
+def express_ignored(request: QuoteRequest) -> Quote:
+    """Express quotes carry the express label, but the standard price and time."""
+    quote = make_quote(replace(request, service="standard"))
+    return replace(quote, service=request.service)
+
+
+def quote_id_reused(request: QuoteRequest) -> Quote:
+    """Every quote gets the same id."""
+    return replace(make_quote(request), quote_id="00000000-0000-4000-8000-000000000000")
+
+
+def delivery_one_day_late(request: QuoteRequest) -> Quote:
+    """Every delivery takes one day longer than it should."""
+    quote = make_quote(request)
+    return replace(quote, delivery_days=quote.delivery_days + 1)
+
+
+QUOTERS: dict[str, Quoter] = {
+    "none": make_quote,
+    "heavy-fee-missing": heavy_fee_missing,
+    "express-ignored": express_ignored,
+    "quote-id-reused": quote_id_reused,
+    "delivery-one-day-late": delivery_one_day_late,
+}
