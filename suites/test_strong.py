@@ -1,4 +1,4 @@
-"""The same three tests, each with the rule it exists to protect.
+"""The same four tests, each with the rule it exists to protect.
 
 The rules come first. If one is broken, the test stops before the snapshot,
 so refreshing the snapshots cannot turn it green.
@@ -37,6 +37,15 @@ def test_heavy(api: httpx.Client, snapshot: SnapshotAssertion) -> None:
 
     assert above_limit["price_cents"] - at_limit["price_cents"] == 1500
     assert above_limit == snapshot
+
+
+def test_europe(api: httpx.Client, snapshot: SnapshotAssertion) -> None:
+    domestic = create_quote(api, zone="domestic", weight_kg=2)
+    europe = create_quote(api, zone="europe", weight_kg=2)
+
+    assert europe["price_cents"] - domestic["price_cents"] == 1000
+    assert europe["delivery_days"] > domestic["delivery_days"]
+    assert europe == snapshot
 
 
 def test_express(api: httpx.Client, snapshot: SnapshotAssertion) -> None:

@@ -18,19 +18,21 @@ uv run demo.py
 ```
 
 ```text
-Planted defect          Suite     Result    After --snapshot-update
-none                    weak      green     green   correct
-                        strong    green     green   correct
-heavy-fee-missing       weak      red       green   seen, then approved by the refresh
-                        strong    red       red     caught
-express-ignored         weak      green     green   MISSED
-                        strong    red       red     caught
-quote-id-reused         weak      green     green   MISSED
-                        strong    red       red     caught
-created-at-frozen       weak      green     green   MISSED
-                        strong    red       red     caught
-delivery-one-day-late   weak      red       green   seen, then approved by the refresh
-                        strong    red       green   seen, then approved by the refresh
+Planted defect              Suite     Result    After --snapshot-update
+none                        weak      green     green   correct
+                            strong    green     green   correct
+heavy-fee-missing           weak      red       green   seen, then approved by the refresh
+                            strong    red       red     caught
+europe-priced-as-domestic   weak      red       green   seen, then approved by the refresh
+                            strong    red       red     caught
+express-ignored             weak      green     green   MISSED
+                            strong    red       red     caught
+quote-id-reused             weak      green     green   MISSED
+                            strong    red       red     caught
+created-at-frozen           weak      green     green   MISSED
+                            strong    red       red     caught
+delivery-one-day-late       weak      red       green   seen, then approved by the refresh
+                            strong    red       green   seen, then approved by the refresh
 ```
 
 The last column answers one question: if someone in a hurry refreshes the
@@ -38,10 +40,11 @@ snapshots to get a green build, does the defect get through?
 
 ## What each defect shows
 
-**`heavy-fee-missing`: a refresh approves whatever it finds.** The weak suite
-sees the wrong price. After `--snapshot-update`, the wrong price is the expected
-one. The strong suite also states the rule: above 20 kg costs 15.00 EUR more. No
-refresh changes that.
+**`heavy-fee-missing` and `europe-priced-as-domestic`: a refresh approves
+whatever it finds.** The weak suite sees the wrong price. After
+`--snapshot-update`, the wrong price is the expected one. The strong suite also
+states the rules: a parcel above 20 kg costs 15.00 EUR more, and Europe costs
+10.00 EUR more. No refresh changes that.
 
 **`express-ignored`: the test never tested express.** The weak test sends
 `"express": true`, but the API expects `"service": "express"` and ignores fields
@@ -60,9 +63,8 @@ and the end of the request.
 
 **`delivery-one-day-late`: the strong suite has a limit too.** No rule states the
 exact number of days, so only the snapshot knows it, and a refresh approves the
-defect.
-Assertions protect the rules someone wrote down. For everything else, a person
-has to read the difference before updating.
+defect. Assertions protect the rules someone wrote down. For everything else, a
+person has to read the difference before updating.
 
 ## Rules to take from this
 
@@ -78,8 +80,8 @@ has to read the difference before updating.
 
 | Path | What it is |
 | --- | --- |
-| [`suites/test_weak.py`](suites/test_weak.py) | Three tests that look reasonable |
-| [`suites/test_strong.py`](suites/test_strong.py) | The same three, with the rules added |
+| [`suites/test_weak.py`](suites/test_weak.py) | Four tests that look reasonable |
+| [`suites/test_strong.py`](suites/test_strong.py) | The same four, with the rules added |
 | [`faults.py`](faults.py) | The planted defects |
 | [`demo.py`](demo.py) | Runs every suite against every defect |
 | [`parcel_api/`](parcel_api) | The API, on Python's standard library |
@@ -102,8 +104,6 @@ uv run mypy .
 
 ## Limits
 
-- Both suites ask only for domestic quotes, so neither would notice a wrong price
-  for Europe. The table covers the planted defects, not everything that can break.
 - The defects were chosen to make a point. The table does not measure how good
   either suite is in general. A mutation testing tool would plant defects without
   knowing the tests.

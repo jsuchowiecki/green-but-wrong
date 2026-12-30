@@ -1,4 +1,14 @@
 # serializer version: 1
+# name: test_europe
+  dict({
+    'created_at': str,
+    'currency': 'EUR',
+    'delivery_days': 6,
+    'price_cents': 1900,
+    'quote_id': str,
+    'service': 'standard',
+  })
+# ---
 # name: test_express
   dict({
     'created_at': str,

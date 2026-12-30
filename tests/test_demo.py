@@ -6,7 +6,7 @@ import pytest
 
 from demo import Result, examine_all, failing_tests
 
-ALL_TESTS = {"test_standard", "test_heavy", "test_express"}
+ALL_TESTS = {"test_standard", "test_heavy", "test_europe", "test_express"}
 
 EXPECTED: dict[tuple[str, str], tuple[set[str], set[str], str]] = {
     ("none", "weak"): (set(), set(), "correct"),
@@ -17,6 +17,16 @@ EXPECTED: dict[tuple[str, str], tuple[set[str], set[str], str]] = {
         "seen, then approved by the refresh",
     ),
     ("heavy-fee-missing", "strong"): ({"test_heavy"}, {"test_heavy"}, "caught"),
+    ("europe-priced-as-domestic", "weak"): (
+        {"test_europe"},
+        set(),
+        "seen, then approved by the refresh",
+    ),
+    ("europe-priced-as-domestic", "strong"): (
+        {"test_europe"},
+        {"test_europe"},
+        "caught",
+    ),
     ("express-ignored", "weak"): (set(), set(), "MISSED"),
     ("express-ignored", "strong"): ({"test_express"}, {"test_express"}, "caught"),
     ("quote-id-reused", "weak"): (set(), set(), "MISSED"),

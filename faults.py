@@ -13,6 +13,13 @@ def heavy_fee_missing(request: QuoteRequest) -> Quote:
     )
 
 
+def europe_priced_as_domestic(request: QuoteRequest) -> Quote:
+    """Parcels to Europe are quoted at the domestic price."""
+    quote = make_quote(request)
+    domestic = make_quote(replace(request, zone="domestic"))
+    return replace(quote, price_cents=domestic.price_cents)
+
+
 def express_ignored(request: QuoteRequest) -> Quote:
     """Express quotes carry the express label, but the standard price and time."""
     quote = make_quote(replace(request, service="standard"))
@@ -38,6 +45,7 @@ def delivery_one_day_late(request: QuoteRequest) -> Quote:
 QUOTERS: dict[str, Quoter] = {
     "none": make_quote,
     "heavy-fee-missing": heavy_fee_missing,
+    "europe-priced-as-domestic": europe_priced_as_domestic,
     "express-ignored": express_ignored,
     "quote-id-reused": quote_id_reused,
     "created-at-frozen": created_at_frozen,

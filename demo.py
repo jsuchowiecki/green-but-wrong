@@ -17,7 +17,7 @@ from faults import QUOTERS
 
 ROOT = Path(__file__).parent
 SUITES = ("weak", "strong")
-ROW = "{:<24}{:<10}{:<10}{}"
+ROW = "{:<28}{:<10}{:<10}{}"
 
 
 @dataclass(frozen=True)
