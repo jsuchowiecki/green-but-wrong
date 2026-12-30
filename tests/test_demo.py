@@ -21,6 +21,8 @@ EXPECTED: dict[tuple[str, str], tuple[set[str], set[str], str]] = {
     ("express-ignored", "strong"): ({"test_express"}, {"test_express"}, "caught"),
     ("quote-id-reused", "weak"): (set(), set(), "MISSED"),
     ("quote-id-reused", "strong"): ({"test_standard"}, {"test_standard"}, "caught"),
+    ("created-at-frozen", "weak"): (set(), set(), "MISSED"),
+    ("created-at-frozen", "strong"): ({"test_standard"}, {"test_standard"}, "caught"),
     ("delivery-one-day-late", "weak"): (
         ALL_TESTS,
         set(),

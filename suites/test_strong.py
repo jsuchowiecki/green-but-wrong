@@ -4,6 +4,7 @@ The rules come first. If one is broken, the test stops before the snapshot,
 so refreshing the snapshots cannot turn it green.
 """
 
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
@@ -18,10 +19,15 @@ def create_quote(api: httpx.Client, **request: object) -> dict[str, Any]:
 
 
 def test_standard(api: httpx.Client, snapshot: SnapshotAssertion) -> None:
+    before = datetime.now(UTC)
     quote = create_quote(api, zone="domestic", weight_kg=2)
+    after = datetime.now(UTC)
     another = create_quote(api, zone="domestic", weight_kg=2)
 
     assert quote["quote_id"] != another["quote_id"]
+    created_at = datetime.fromisoformat(quote["created_at"])
+    assert created_at.utcoffset() == timedelta(0)
+    assert before <= created_at <= after
     assert quote == snapshot
 
 
@@ -38,6 +44,6 @@ def test_express(api: httpx.Client, snapshot: SnapshotAssertion) -> None:
     express = create_quote(api, zone="domestic", weight_kg=2, service="express")
 
     assert express["service"] == "express"
-    assert express["price_cents"] > standard["price_cents"]
+    assert express["price_cents"] - standard["price_cents"] == 1200
     assert express["delivery_days"] < standard["delivery_days"]
     assert express == snapshot

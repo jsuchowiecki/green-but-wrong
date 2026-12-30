@@ -24,6 +24,11 @@ def quote_id_reused(request: QuoteRequest) -> Quote:
     return replace(make_quote(request), quote_id="00000000-0000-4000-8000-000000000000")
 
 
+def created_at_frozen(request: QuoteRequest) -> Quote:
+    """Every quote claims to be created at the same moment in the past."""
+    return replace(make_quote(request), created_at="2026-01-01T00:00:00+00:00")
+
+
 def delivery_one_day_late(request: QuoteRequest) -> Quote:
     """Every delivery takes one day longer than it should."""
     quote = make_quote(request)
@@ -35,5 +40,6 @@ QUOTERS: dict[str, Quoter] = {
     "heavy-fee-missing": heavy_fee_missing,
     "express-ignored": express_ignored,
     "quote-id-reused": quote_id_reused,
+    "created-at-frozen": created_at_frozen,
     "delivery-one-day-late": delivery_one_day_late,
 }

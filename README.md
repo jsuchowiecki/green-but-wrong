@@ -27,6 +27,8 @@ express-ignored         weak      green     green   MISSED
                         strong    red       red     caught
 quote-id-reused         weak      green     green   MISSED
                         strong    red       red     caught
+created-at-frozen       weak      green     green   MISSED
+                        strong    red       red     caught
 delivery-one-day-late   weak      red       green   seen, then approved by the refresh
                         strong    red       green   seen, then approved by the refresh
 ```
@@ -47,15 +49,18 @@ it does not know. The test has compared a standard quote with a standard quote
 since the day it was written. It cannot fail when express breaks. The evidence
 was in [its snapshot](suites/__snapshots__/test_weak.ambr) all along:
 `'service': 'standard'`. The strong test compares both services and requires
-express to cost more and arrive sooner.
+express to cost 12.00 EUR more and arrive sooner.
 
-**`quote-id-reused`: a hidden field is an unchecked field.** The id changes on
-every call, so both suites store only its type. That keeps the snapshot stable
-and hides the fact that every quote now has the same id. The strong test asks for
-two quotes and requires two ids.
+**`quote-id-reused` and `created-at-frozen`: a hidden field is an unchecked
+field.** The id and the creation time change on every call, so both suites store
+only their types. That keeps the snapshots stable. It also hides an id that never
+changes and a clock that has stopped. The strong test asks for two quotes and
+requires two ids. It also requires the creation time to fall between the start
+and the end of the request.
 
 **`delivery-one-day-late`: the strong suite has a limit too.** No rule states the
-delivery time, so only the snapshot knows it, and a refresh approves the defect.
+exact number of days, so only the snapshot knows it, and a refresh approves the
+defect.
 Assertions protect the rules someone wrote down. For everything else, a person
 has to read the difference before updating.
 
@@ -97,6 +102,8 @@ uv run mypy .
 
 ## Limits
 
+- Both suites ask only for domestic quotes, so neither would notice a wrong price
+  for Europe. The table covers the planted defects, not everything that can break.
 - The defects were chosen to make a point. The table does not measure how good
   either suite is in general. A mutation testing tool would plant defects without
   knowing the tests.
